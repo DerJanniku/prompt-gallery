@@ -1,27 +1,46 @@
 <!DOCTYPE html>
 <html lang="en" class="light-mode">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prompt Gallery</title>
+    <title>Prompt Gallery Pro</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
     <header>
         <div class="logo">
             <h1 id="app-title">Prompt Gallery</h1>
         </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search prompts...">
+        </div>
+
         <nav>
             <button id="add-prompt-button">New Prompt</button>
             <button id="lang-toggle">Deutsch</button>
-            <button id="theme-toggle">Toggle Theme</button>
+            <button id="theme-toggle" aria-label="Toggle Theme">🌙</button>
         </nav>
     </header>
+
     <main id="app-container">
+        <div id="filter-container"></div>
+        <div id="prompts-grid-container"></div>
     </main>
+
     <footer>
-        <p id="footer-text">Made by derjannik</p>
+        <p id="footer-text">Made by derjanniku</p>
     </footer>
-    <script src="js/app.js"></script>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" src="js/app.js"></script>
 </body>
+
 </html>
