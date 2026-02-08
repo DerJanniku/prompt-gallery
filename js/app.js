@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const appContainer = document.getElementById('app-container');
     const themeToggleButton = document.getElementById('theme-toggle');
     const langToggleButton = document.getElementById('lang-toggle');
+    const addPromptButton = document.getElementById('add-prompt-button');
     const appTitle = document.getElementById('app-title');
     const footerText = document.getElementById('footer-text');
     let prompts = [];
@@ -13,7 +14,15 @@ document.addEventListener('DOMContentLoaded', () => {
             footerText: "Made by derjannik",
             themeToggle: "Toggle Theme",
             langToggle: "Deutsch",
+            addPrompt: "New Prompt",
             promptsTitle: "All Prompts",
+            newPromptTitle: "Create New Prompt",
+            titleLabel: "Title",
+            descriptionLabel: "Description",
+            contentLabel: "Content",
+            tagsLabel: "Tags (comma-separated)",
+            savePrompt: "Save Prompt",
+            cancel: "Cancel",
             backToPrompts: "Back",
             copy: "Copy",
             copied: "Copied!"
@@ -23,7 +32,15 @@ document.addEventListener('DOMContentLoaded', () => {
             footerText: "Erstellt von derjannik",
             themeToggle: "Theme wechseln",
             langToggle: "English",
+            addPrompt: "Neuer Prompt",
             promptsTitle: "Alle Prompts",
+            newPromptTitle: "Neuen Prompt erstellen",
+            titleLabel: "Titel",
+            descriptionLabel: "Beschreibung",
+            contentLabel: "Inhalt",
+            tagsLabel: "Tags (kommagetrennt)",
+            savePrompt: "Prompt speichern",
+            cancel: "Abbrechen",
             backToPrompts: "Zurück",
             copy: "Kopieren",
             copied: "Kopiert!"
@@ -36,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         footerText.textContent = t.footerText;
         themeToggleButton.textContent = t.themeToggle;
         langToggleButton.textContent = t.langToggle;
+        addPromptButton.textContent = t.addPrompt;
     };
 
     const filePaths = [
@@ -70,6 +88,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     themeToggleButton.addEventListener('click', toggleTheme);
     langToggleButton.addEventListener('click', toggleLang);
+    addPromptButton.addEventListener('click', () => {
+        renderNewPromptForm();
+    });
 
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme) {
@@ -77,6 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const fetchMarkdownFiles = async () => {
+        const localPrompts = JSON.parse(localStorage.getItem('prompts')) || [];
+        prompts = [...localPrompts];
         for (const filePath of filePaths) {
             try {
                 const response = await fetch(filePath);
@@ -85,7 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const text = await response.text();
                 const parsedPrompt = parseFrontmatter(text, filePath);
-                prompts.push(parsedPrompt);
+                if (!prompts.some(p => p.filePath === parsedPrompt.filePath)) {
+                    prompts.push(parsedPrompt);
+                }
             } catch (error) {
                 console.error(error);
             }
@@ -176,6 +201,69 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     };
+
+    const renderNewPromptForm = () => {
+        const t = translations[currentLang];
+        const formHtml = `
+            <div class="prompt-form-container">
+                <h2>${t.newPromptTitle}</h2>
+                <form id="new-prompt-form">
+                    <label for="prompt-title">${t.titleLabel}</label>
+                    <input type="text" id="prompt-title" required>
+
+                    <label for="prompt-description">${t.descriptionLabel}</label>
+                    <input type="text" id="prompt-description" required>
+
+                    <label for="prompt-content">${t.contentLabel}</label>
+                    <textarea id="prompt-content" rows="10" required></textarea>
+
+                    <label for="prompt-tags">${t.tagsLabel}</label>
+                    <input type="text" id="prompt-tags">
+
+                    <div class="form-actions">
+                        <button type="submit">${t.savePrompt}</button>
+                        <button type="button" id="cancel-prompt">${t.cancel}</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        appContainer.innerHTML = formHtml;
+
+        document.getElementById('cancel-prompt').addEventListener('click', renderHomePage);
+
+        const form = document.getElementById('new-prompt-form');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newPrompt = {
+                title: document.getElementById('prompt-title').value,
+                description: document.getElementById('prompt-description').value,
+                content: document.getElementById('prompt-content').value,
+                tags: document.getElementById('prompt-tags').value.split(',').map(t => t.trim()),
+                filePath: `local/${Date.now()}.md`
+            };
+            prompts.push(newPrompt);
+            localStorage.setItem('prompts', JSON.stringify(prompts));
+            renderHomePage();
+        });
+
+        const tagsInput = document.getElementById('prompt-tags');
+        const allTags = [...new Set(prompts.flatMap(p => p.tags))];
+
+        tagsInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const currentInput = tagsInput.value;
+                const tags = currentInput.split(',').map(t => t.trim());
+                const currentTag = tags[tags.length - 1];
+                const suggestion = allTags.find(t => t.startsWith(currentTag));
+                if (suggestion) {
+                    tags[tags.length - 1] = suggestion;
+                    tagsInput.value = tags.join(', ') + ', ';
+                }
+            }
+        });
+    };
+
     updateUIText();
     fetchMarkdownFiles();
 });
