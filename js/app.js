@@ -97,10 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
         applyTheme(savedTheme);
     }
 
-    const loadPrompts = async () => {
+    const fetchMarkdownFiles = async () => {
         const localPrompts = JSON.parse(localStorage.getItem('prompts')) || [];
         prompts = [...localPrompts];
-
         for (const filePath of filePaths) {
             try {
                 const response = await fetch(filePath);
@@ -266,5 +265,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     updateUIText();
-    loadPrompts();
+    fetchMarkdownFiles();
 });
