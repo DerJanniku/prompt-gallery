@@ -6,20 +6,42 @@
 }
 
 .prompt-card {
-    background-color: var(--bg-card);
+    background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    transition: all 0.3s ease;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    /* Glassmorphism attempt */
+    backdrop-filter: blur(10px);
 }
 
 .prompt-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
     border-color: var(--primary);
+}
+
+/* Add a subtle gradient accent to cards */
+.prompt-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.prompt-card:hover::before {
+    opacity: 1;
 }
 
 .prompt-card h3 {
@@ -32,6 +54,8 @@
     font-size: 0.9375rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
+    /* Standard property */
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -51,13 +75,53 @@
     font-weight: 600;
 }
 
+.filter-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    background: var(--bg-card);
+    padding: 0.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
 .filter-bar {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-bottom: 2rem;
     overflow-x: auto;
-    padding-bottom: 0.5rem;
+    scroll-behavior: smooth;
+    flex: 1;
+    /* Hide scrollbar */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.filter-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-scroll-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.filter-scroll-btn:hover {
+    background: var(--border);
+    color: var(--primary);
 }
 
 .filter-tag {

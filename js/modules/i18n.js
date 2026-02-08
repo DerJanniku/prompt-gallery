@@ -56,7 +56,13 @@ export const getTranslation = (key) => {
 };
 
 export const toggleLang = () => {
-    state.currentLang = state.currentLang === 'en' ? 'de' : 'en';
-    localStorage.setItem('lang', state.currentLang);
-    state.notify();
+    try {
+        console.log('Toggling language...');
+        state.currentLang = state.currentLang === 'en' ? 'de' : 'en';
+        localStorage.setItem('lang', state.currentLang);
+        console.log('Language set to:', state.currentLang);
+        state.notify();
+    } catch (e) {
+        console.error('Error toggling language:', e);
+    }
 };

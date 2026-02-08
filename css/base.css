@@ -16,8 +16,8 @@ body {
 
 button {
     font-family: inherit;
-    cursor: pointer;
     border: none;
+    cursor: pointer;
     outline: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -28,7 +28,9 @@ textarea {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-#app-container {
+main#app-container {
+    flex: 1;
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
     padding: 2rem 1rem;
